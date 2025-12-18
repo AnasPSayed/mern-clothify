@@ -1,0 +1,26 @@
+
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+  api:
+    build: ../server
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/clothify
+      - JWT_SECRET=supersecretjwt
+      - CORS_ORIGIN=http://localhost:5173
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+  client:
+    build: ../client
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+volumes:
+  mongo_data:
